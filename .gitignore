@@ -1,0 +1,19 @@
+# File rahasia (password database, dll)
+.env
+.env.*
+
+# File backup / dump database
+*.backup
+*.dump
+
+# File sistem
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Setting editor
+.vscode/
+.idea/
+
+# Log
+*.log

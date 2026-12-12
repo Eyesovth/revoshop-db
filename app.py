@@ -2,15 +2,16 @@ from flask import Flask, jsonify
 from sqlalchemy import text
 
 from config import Config
-from extensions import db
+from extensions import db, migrate
 
 app = Flask(__name__)
 app.config.from_object(Config)
 
 
 db.init_app(app)
+migrate.init_app(app, db)
 
-# import models biar semua tabel kebaca
+# import models biar semua tabel kebaca sama Flask-Migrate
 import models  # noqa: F401, E402
 
 from routes.products import products_bp  # noqa: E402

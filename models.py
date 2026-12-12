@@ -14,6 +14,8 @@ class User(db.Model):
     password_hash = db.Column(db.String(255), nullable=False)
     # waktu dibuat diisi otomatis sama PostgreSQL (NOW()), sama kayak Checkpoint 1
     created_at = db.Column(db.DateTime, nullable=False, server_default=db.func.now())
+    # role ditambah lewat migrasi terpisah. server_default bikin user lama otomatis jadi 'customer'
+    role = db.Column(db.String(20), nullable=False, server_default="customer")
 
     orders = db.relationship("Order", backref="user", lazy=True)
 
@@ -23,6 +25,7 @@ class User(db.Model):
             "id": str(self.id),
             "username": self.username,
             "email": self.email,
+            "role": self.role,
             "created_at": self.created_at.isoformat() if self.created_at else None,
         }
 

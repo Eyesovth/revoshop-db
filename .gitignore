@@ -1,19 +1,29 @@
-# File rahasia (password database, dll)
+# file rahasia (password database dll)
 .env
 .env.*
+!.env.example
 
-# File backup / dump database
+# virtual environment
+venv/
+.venv/
+
+# file sementara Python
+__pycache__/
+*.pyc
+instance/
+
+# file backup database
 *.backup
 *.dump
 
-# File sistem
+# file bawaan OS
 .DS_Store
 Thumbs.db
 desktop.ini
 
-# Setting editor
+# setting editor
 .vscode/
 .idea/
 
-# Log
+# log
 *.log

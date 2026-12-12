@@ -3,16 +3,19 @@ from sqlalchemy import text
 
 from config import Config
 from extensions import db
-from routes.products import products_bp
 
 app = Flask(__name__)
 app.config.from_object(Config)
 
-# sambungin db ke app
+
 db.init_app(app)
 
-app.register_blueprint(products_bp)
+# import models biar semua tabel kebaca
+import models  # noqa: F401, E402
 
+from routes.products import products_bp  # noqa: E402
+
+app.register_blueprint(products_bp)
 
 
 @app.route("/")

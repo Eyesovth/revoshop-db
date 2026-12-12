@@ -50,6 +50,21 @@ class Product(db.Model):
     stock_quantity = db.Column(db.Integer, nullable=False, server_default="0")
 
 
+# order_items: tabel penghubung orders <-> products (many-to-many).
+# Pakai db.Table, bukan class. Primary key-nya gabungan order_id + product_id,
+# jadi satu produk cuma bisa muncul sekali di satu order.
+# quantity sama unit_price tetap disimpen kayak di Checkpoint 1.
+order_items = db.Table(
+    "order_items",
+    db.Column("order_id", db.Uuid, db.ForeignKey("orders.id", ondelete="CASCADE"), primary_key=True),
+    db.Column("product_id", db.Uuid, db.ForeignKey("products.id"), primary_key=True),
+    db.Column("quantity", db.Integer, nullable=False, server_default="1"),
+    db.Column("unit_price", db.Numeric(12, 2), nullable=False),
+    db.CheckConstraint("quantity > 0", name="order_items_quantity_positive"),
+    db.CheckConstraint("unit_price > 0", name="order_items_unit_price_positive"),
+)
+
+
 class Order(db.Model):
     __tablename__ = "orders"
     __table_args__ = (
@@ -65,3 +80,6 @@ class Order(db.Model):
     status = db.Column(db.String(20), nullable=False, server_default="pending")
     total_amount = db.Column(db.Numeric(12, 2), nullable=False)
     ordered_at = db.Column(db.DateTime, nullable=False, server_default=db.func.now())
+
+    # order.products = produk di order ini, product.orders = order yang berisi produk ini
+    products = db.relationship("Product", secondary=order_items, backref="orders", lazy=True)

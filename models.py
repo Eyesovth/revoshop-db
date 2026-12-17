@@ -52,6 +52,15 @@ class Product(db.Model):
     price = db.Column(db.Numeric(12, 2), nullable=False)
     stock_quantity = db.Column(db.Integer, nullable=False, server_default="0")
 
+    def to_dict(self):
+        return {
+            "id": str(self.id),
+            "name": self.name,
+            "price": float(self.price),
+            "stock_quantity": self.stock_quantity,
+            "category_id": str(self.category_id),
+            "category": self.category.name if self.category else None,
+        }
 
 # order_items: tabel penghubung orders <-> products (many-to-many).
 # Pakai db.Table, bukan class. Primary key-nya gabungan order_id + product_id,

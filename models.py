@@ -37,6 +37,11 @@ class Category(db.Model):
     name = db.Column(db.String(100), nullable=False, unique=True)
 
     products = db.relationship("Product", backref="category", lazy=True)
+    def to_dict(self):
+        return {
+            "id": str(self.id),
+            "name": self.name,
+        }
 
 
 class Product(db.Model):

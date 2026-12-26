@@ -21,11 +21,13 @@ from routes.products import products_bp  # noqa: E402
 from routes.users import users_bp  # noqa: E402
 from routes.auth import auth_bp  # noqa: E402
 from routes.categories import categories_bp  # noqa: E402
+from routes.orders import orders_bp  # noqa: E402
 
 app.register_blueprint(products_bp)
 app.register_blueprint(users_bp)
 app.register_blueprint(auth_bp)
 app.register_blueprint(categories_bp)
+app.register_blueprint(orders_bp)
 
 
 # cek koneksi: SELECT 1 beneran nanya ke database,

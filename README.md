@@ -6,9 +6,9 @@ Repo ini dikerjain bertahap sesuai checkpoint di modul Backend Development:
 
 - **Checkpoint 1**: rancangan database (file SQL-nya sekarang ada di `database/checkpoint1/`)
 - **Checkpoint 2**: aplikasi Flask yang nyambung ke database itu, lengkap sama model SQLAlchemy dan migrasi
-- **Checkpoint 3**: REST API lengkap (CRUD products, categories, orders, register, login) dengan validasi dan error handling
+- **Checkpoint 3**: REST API lengkap (CRUD products, categories, orders, register, login) dengan validasi, error handling, dan test pytest
 
-Screenshot ERD, Postman, dan pgAdmin ada di file yang aku upload di assignment Learning Hub.
+Screenshot ERD, Postman, pgAdmin, dan hasil pytest ada di file yang aku upload di assignment Learning Hub.
 
 ## Fitur
 
@@ -20,10 +20,11 @@ Screenshot ERD, Postman, dan pgAdmin ada di file yang aku upload di assignment L
 - DELETE category diblok kalau masih punya produk
 - Password di-hash, login pakai `check_password_hash`
 - Semua config rahasia (database URL, secret key, debug mode) di `.env`
+- Test otomatis pakai pytest buat Category CRUD (happy path + error case tiap endpoint)
 
 ## Teknologi
 
-Flask, SQLAlchemy, Flask-Migrate, PostgreSQL, pgAdmin, python-dotenv
+Flask, SQLAlchemy, Flask-Migrate, PostgreSQL, pgAdmin, pytest, python-dotenv
 
 ## Isi repo
 
@@ -39,6 +40,9 @@ Flask, SQLAlchemy, Flask-Migrate, PostgreSQL, pgAdmin, python-dotenv
 | `routes/users.py` | Register dan ambil data user |
 | `routes/auth.py` | Login |
 | `seed.py` | Ngisi data contoh ke database |
+| `test/conftest.py` | Persiapan test: app Flask mode testing + client |
+| `test/test_categories.py` | Test pytest buat Category CRUD |
+| `pytest.ini` | Pengaturan pytest |
 | `migrations/` | Riwayat migrasi database |
 | `database/checkpoint1/` | File SQL dari Checkpoint 1 (arsip) |
 | `.env.example` | Contoh isi file `.env` |
@@ -116,6 +120,26 @@ Butuh Python 3 dan PostgreSQL versi 13 ke atas (pgAdmin udah ikut kepasang).
    Buka `http://127.0.0.1:5000`. Kalau muncul `"database": "connected"`, berarti udah nyambung.
 
 Semua user dari data contoh pakai password `password123`.
+
+## Cara jalanin test
+
+Pastikan database udah diisi pakai `python seed.py` (test-nya pakai kategori **Buku** dari data contoh), terus jalanin:
+
+```bash
+pytest -v
+```
+
+Hasilnya harus **10 passed**. Test-nya ngecek semua endpoint Category:
+
+| Endpoint | Happy path | Error case |
+|------|------|------|
+| GET `/categories` | 200 + list | |
+| GET `/categories/<id>` | 200 + data Buku sama produknya | 404 kalau id nggak ada |
+| POST `/categories` | 201 + ada `id` | 400 kalau `name` kosong |
+| PUT `/categories/<id>` | 200 + nama berubah | 404 kalau id nggak ada |
+| DELETE `/categories/<id>` | 200, terus GET-nya jadi 404 | 404 kalau id nggak ada, 409 kalau masih punya produk |
+
+Kategori yang dibikin waktu test pakai nama acak dan langsung dihapus lagi, jadi data contoh nggak keganggu.
 
 ## Endpoint
 

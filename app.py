@@ -1,3 +1,5 @@
+# app.py
+# Titik awal aplikasi: bikin app, sambungin ke database, daftarin route.
 from flask import Flask, jsonify
 from sqlalchemy import text
 
@@ -17,11 +19,15 @@ import models  # noqa: F401, E402
 # daftarin route dari folder routes/
 from routes.products import products_bp  # noqa: E402
 from routes.users import users_bp  # noqa: E402
+from routes.auth import auth_bp  # noqa: E402
 
 app.register_blueprint(products_bp)
 app.register_blueprint(users_bp)
+app.register_blueprint(auth_bp)
 
 
+# cek koneksi: SELECT 1 beneran nanya ke database,
+# jadi pesan "connected" cuma muncul kalau koneksinya berhasil
 @app.route("/")
 def index():
     db.session.execute(text("SELECT 1"))
@@ -29,4 +35,5 @@ def index():
 
 
 if __name__ == "__main__":
-    app.run(debug=app.config["DEBUG"])       # ✅ debug diambil dari .env
+    # debug diambil dari .env (FLASK_DEBUG)
+    app.run(debug=app.config["DEBUG"])

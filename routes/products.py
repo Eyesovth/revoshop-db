@@ -108,3 +108,37 @@ def update_product(product_id):
         return jsonify({"error": str(e)}), 500
 
     return jsonify(product.to_dict()), 200
+
+# status order yang dianggap masih aktif (belum selesai)
+ACTIVE_ORDER_STATUSES = ("pending", "paid", "shipped")
+
+
+# DELETE hapus produk, tapi diblok kalau produknya masih ada di order
+@products_bp.route("/products/<uuid:product_id>", methods=["DELETE"])
+def delete_product(product_id):
+    # cari produknya dulu
+    product = db.session.get(Product, product_id)
+    if product is None:
+        return jsonify({"error": "product not found"}), 404
+
+    # product.orders = semua order yang berisi produk ini
+    # (dari backref="orders" di relationship model Order)
+    statuses = [order.status for order in product.orders]
+
+    # masih ada order yang belum selesai -> nggak boleh dihapus
+    if any(status in ACTIVE_ORDER_STATUSES for status in statuses):
+        return jsonify({"error": "product has active orders and cannot be deleted"}), 409
+
+    # cuma ada di order lama -> tetap diblok biar riwayat belanja nggak rusak
+    if statuses:
+        return jsonify({"error": "product is part of order history and cannot be deleted"}), 409
+
+    # aman dihapus
+    db.session.delete(product)
+    try:
+        db.session.commit()
+    except Exception as e:
+        db.session.rollback()
+        return jsonify({"error": str(e)}), 500
+
+    return jsonify({"message": "product deleted", "id": str(product_id)}), 200
